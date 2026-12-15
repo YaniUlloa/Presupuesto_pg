@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// Quién puede ver y cambiar los datos de Presupuesto 2027.
+// Copia todo este archivo en Firebase: Firestore > Reglas > Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conSesion() {
+      return request.auth != null;
+    }
+
+    // El correo debe estar confirmado para recibir un presupuesto compartido
+    function correoEn(lista) {
+      return request.auth.token.email_verified == true
+        && request.auth.token.email in lista;
+    }
+
+    // El dueño siempre entra; los demás, solo si el dueño agregó su correo
+    function tieneAcceso(presupuesto) {
+      return conSesion()
+        && (request.auth.uid == presupuesto
+          || correoEn(get(/databases/$(database)/documents/presupuestos/$(presupuesto)).data.correos));
+    }
+
+    function registroValido(r) {
+      return r.keys().hasOnly(['nombre', 'fecha', 'ingresos', 'sin', 'guardado'])
+        && r.keys().hasAll(['nombre', 'fecha', 'ingresos', 'sin', 'guardado'])
+        && r.nombre is string && r.nombre.size() <= 40
+        && r.fecha is string && r.fecha.size() <= 10
+        && r.ingresos is list && r.ingresos.size() <= 500
+        && r.sin is list && r.sin.size() <= 4
+        && r.guardado is number;
+    }
+
+    // Cada presupuesto lleva como nombre el identificador de su dueño
+    match /presupuestos/{presupuesto} {
+      allow get: if conSesion()
+        && (request.auth.uid == presupuesto || correoEn(resource.data.correos));
+      allow list: if conSesion() && correoEn(resource.data.correos);
+      allow create, update: if conSesion()
+        && request.auth.uid == presupuesto
+        && request.resource.data.keys().hasOnly(['dueno', 'correos'])
+        && request.resource.data.dueno == request.auth.token.email
+        && request.resource.data.correos is list
+        && request.resource.data.correos.size() <= 10;
+      allow delete: if false;
+
+      match /sueldos/{sueldo} {
+        allow read, delete: if tieneAcceso(presupuesto);
+        allow create, update: if tieneAcceso(presupuesto)
+          && registroValido(request.resource.data);
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Presupuesto 2027</title>
-<meta name="description" content="Presupuesto familiar: ingresos, diezmo, ahorros, gastos diarios y deudas, con los datos guardados en tu propio Google Drive.">
+<meta name="description" content="Presupuesto familiar: ingresos, diezmo, ahorros, gastos diarios y deudas, con cuentas de usuario y base de datos en línea.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e5007d'/%3E%3Cpath d='M14 18h36v8H14zM14 30h26v8H14zM14 42h14v8H14z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
 <style>
@@ -36,7 +36,7 @@ button.link{border:0;padding:8px 0;margin-right:18px;color:var(--pinkt);text-dec
 .cima{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #tabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding:4px 0 0;scrollbar-width:thin}
 .nube{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:14px;font-size:15px;color:#c4c4c4}
-.nube p{flex:1 1 240px;overflow-wrap:anywhere}.nube div{display:flex;gap:8px}.nube button{color:#fff}
+.nube p{flex:1 1 240px;overflow-wrap:anywhere}.nube div{display:flex;flex-wrap:wrap;gap:8px}.nube select{color:#fff;background:#151515}.nube button{color:#fff}
 .tab{flex:none;display:flex;align-items:center;background:#262626;border-radius:8px 8px 0 0;max-width:300px}
 .tab button{border:0;background:none;color:#fff;border-radius:8px 8px 0 0}
 .tab .go{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
@@ -57,7 +57,7 @@ button.link{border:0;padding:8px 0;margin-right:18px;color:var(--pinkt);text-dec
 </style>
 <header class="top"><div class="wrap">
   <div class="cima"><h1>Presupuesto 2027</h1><button type="button" id="nuevo">+ Nuevo sueldo</button></div>
-  <div class="nube"><p id="nest" role="status"></p><div><button type="button" id="nsync" hidden>Sincronizar</button><button type="button" id="nsal" hidden>Salir</button><button type="button" id="ncon" class="main">Conectar Google Drive</button></div></div>
+  <div class="nube"><p id="nest" role="status"></p><div><select id="shog" aria-label="Presupuesto que estás viendo" hidden></select><button type="button" id="nsal" hidden>Cerrar sesión</button><button type="button" id="ncon" class="main">Iniciar sesión</button></div></div>
   <nav id="tabs" aria-label="Sueldos abiertos"></nav>
 </div></header>
 <section class="total" aria-live="polite"><div class="wrap">
@@ -171,6 +171,10 @@ tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink)}
 .filtro{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px;color:var(--soft)}
 select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--edge);border-radius:8px;min-height:44px;padding:6px 10px;max-width:100%}
 .reg+.reg{padding-top:0}
+#fcomp{max-width:560px;margin-top:14px}#fcomp label{font-size:15px;color:var(--soft)}#fcomp .bot input{flex:1}
+#clis{max-width:560px;margin-bottom:16px}#clis li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#clis .link{flex:none;margin:0}
+#dcta label{display:block;font-size:15px;color:var(--soft);margin:14px 0 4px}#dcta .ver{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0;color:var(--ink)}#dcta .err{margin:4px 0 12px;color:var(--red)}
+#dcta div.pie{justify-content:flex-start}
 dialog{border:2px solid var(--pink);border-radius:8px;background:var(--bg);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}
 dialog::backdrop{background:#000b}
 dialog p{margin:8px 0 20px;color:var(--soft)}
@@ -188,6 +192,13 @@ dialog div{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
   <div id="repvacio" class="vacio">Al guardar un sueldo, aquí aparece el detalle de cada ingreso y de todos los egresos.</div>
   <div id="rep" hidden></div>
 </section>
+<section class="reg wrap" id="comp" hidden>
+  <div class="cab"><h2>Compartir mi presupuesto</h2></div>
+  <p class="nota">Agrega el correo de un familiar. Podrá ver, editar y eliminar los registros de tu presupuesto. Debe crear su cuenta con ese mismo correo y confirmarlo.</p>
+  <form id="fcomp" novalidate><label for="cmail">Correo del familiar</label><div class="bot"><input type="email" id="cmail" autocomplete="off" maxlength="100" placeholder="nombre@correo.com"><button type="submit" id="cadd">Compartir</button></div><p class="err" id="cerr" role="alert" hidden></p></form>
+  <ul id="clis"></ul>
+  <div id="conf" hidden><p class="nota">Para ver los presupuestos que otros te compartan, confirma tu correo con el mensaje que te enviamos. Revisa también la carpeta de spam.</p><button type="button" class="link" id="cya">Ya lo confirmé</button><button type="button" class="link" id="cenv">Enviar el correo otra vez</button></div>
+</section>
 <section class="reg wrap">
   <div class="cab"><h2>Respaldo</h2></div>
   <p class="nota">Descarga una copia de tus registros, o recupera una que hayas descargado antes. Al restaurar, los registros se suman a los que ya tienes.</p>
@@ -195,9 +206,17 @@ dialog div{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 </section>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div><button id="dno" type="button">Volver</button><button id="dsi" type="button" class="main"></button></div></dialog>
+<dialog id="dcta" aria-labelledby="ctit"><form id="fcta" novalidate><h2 id="ctit">Iniciar sesión</h2>
+<label for="cemail">Correo</label><input type="email" id="cemail" autocomplete="username" maxlength="100">
+<label for="cclave">Clave</label><input type="password" id="cclave" autocomplete="current-password" maxlength="100">
+<label class="ver"><input type="checkbox" id="cver">Mostrar la clave</label>
+<p class="err" id="cmal" role="alert" hidden></p>
+<div><button type="button" id="cno">Volver</button><button type="submit" id="csi" class="main">Entrar</button></div>
+<div class="pie"><button type="button" class="link" id="cmodo">Crear una cuenta nueva</button><button type="button" class="link" id="colv">Olvidé mi clave</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>Deshacer</button></div>
 
 <script src="config.js"></script>
+<script src="base-datos.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -237,10 +256,9 @@ const titulo=r=>r.nombre.trim()||(r.fecha?'Sueldo '+fch(r.fecha):'Nuevo sueldo')
 const leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const borrar=k=>{try{localStorage.removeItem(k)}catch{}};
-const recs=new Map();let tabs=[],act=0,guardando=false;const listo=true;
-let cuenta=leer('presupuesto-cuenta'); // {id,email} de Google; null = sin conectar
-if(!cuenta||typeof cuenta.id!=='string')cuenta=null;
-const de=k=>'presupuesto-'+k+':'+(cuenta?cuenta.id:'local'); // cada cuenta tiene su propio espacio
+const recs=new Map();let tabs=[],act=0,guardando=false,listo=true;
+let cuenta=null,hogar=null; // cuenta = persona con sesión; hogar = presupuesto que está a la vista
+const de=k=>'presupuesto-'+k+':'+(cuenta?cuenta.id+(hogar!==cuenta.id?':'+hogar:''):'local');
 function cargarTabs(){const s=leer(de('pestanas'));tabs=[];act=0;
   if(Array.isArray(s?.tabs))tabs=s.tabs.filter(t=>typeof t?.id==='string'&&ID.test(t.id)).map(t=>({id:t.id,draft:t.draft?limpio(t.draft):null,form:{f:t.form?.i>=0&&esF(t.form.f)?t.form.f:'',m:Math.max(0,Math.round(Number(t.form?.m)||0)),c:String(t.form?.c??'').slice(0,80),i:Number.isInteger(t.form?.i)&&t.draft?.ingresos?.[t.form.i]?t.form.i:-1}}));
   act=Math.min(Math.max(0,s?.act|0),Math.max(0,tabs.length-1));
@@ -370,17 +388,20 @@ function valida(t){const r=dato(t);
   return true}
 $('guardar').onclick=()=>{const t=T();if(!t.draft||guardando||!valida(t))return;
   const r=limpio(t.draft),d0=hoy();r.fecha=r.fecha||d0;r.ingresos=r.ingresos.filter(i=>i.m).map(i=>({f:i.f||d0,c:i.c.trim()||'Ingreso',m:i.m}));r.guardado=Date.now();
-  datos.sueldos[t.id]=r;delete datos.borrados[t.id];
-  if(!cambio()){error('Este navegador no permite guardar datos. Sal del modo incógnito o libera espacio e inténtalo otra vez.');return}
-  t.draft=null;recs.set(t.id,r);todo();lista();
-  if(cuenta)sincronizar(true);
-  aviso(cuenta?'Guardado. Subiendo a tu Drive…':'Guardado solo en este dispositivo. Conecta tu Google Drive para respaldarlo.')};
+  const ya=recs.get(t.id),listoYa=()=>{
+    if(cuenta)alServidor(t.id,r);
+    else{datos.sueldos[t.id]=r;if(!persistir()){error('Este navegador no permite guardar datos. Sal del modo incógnito o libera espacio e inténtalo otra vez.');return}}
+    t.draft=null;recs.set(t.id,r);todo();lista();
+    aviso(cuenta?'Guardado':'Guardado solo en este dispositivo. Inicia sesión para verlo también en otros.')};
+  if(ya&&ya.guardado!==t.draft.guardado)pregunta('Este sueldo cambió mientras lo editabas','Se guardó otra versión desde otro dispositivo o por otra persona. Si guardas la tuya, reemplaza a esa versión. Para ver la otra, vuelve y presiona Cancelar.','Guardar la mía',listoYa);
+  else listoYa()};
 $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{ed,xl,del}=b.dataset;
   if(ed&&recs.has(ed))abrir(ed);
   if(xl&&recs.has(xl))bajar([recs.get(xl)],b,true);
   if(del&&recs.has(del))pregunta('¿Eliminar este registro?',`“${titulo(recs.get(del))}” se borrará del listado y no se puede recuperar.`,'Eliminar',()=>{
-    delete datos.sueldos[del];datos.borrados[del]=Date.now();cambio();recs.delete(del);const i=tabs.findIndex(t=>t.id===del);if(i>=0)cierra(i);lista();
-    if(cuenta)sincronizar(true);aviso('Registro eliminado')})};
+    if(cuenta)base.borrar(hogar,del).catch(()=>alerta('No se pudo eliminar el registro. Inténtalo otra vez.'));
+    else{delete datos.sueldos[del];persistir()}
+    recs.delete(del);const i=tabs.findIndex(t=>t.id===del);if(i>=0)cierra(i);lista();aviso('Registro eliminado')})};
 $('excel').onclick=e=>{if(valida(T()))bajar([limpio(dato(T()))],e.currentTarget,true)};
 $('exceltodo').onclick=e=>bajar(ordenados().map(x=>x[1]).reverse(),e.currentTarget,false);
 
@@ -443,139 +464,113 @@ async function bajar(rs,b,uno){const t=b.textContent;b.disabled=true;b.textConte
   catch(e){aviso(e?.message==='lib'?'No se pudo cargar el generador de Excel. Revisa que el archivo exceljs.min.js esté junto a la página.':'No se pudo crear la planilla. Inténtalo otra vez.')}
   finally{b.textContent=t;b.disabled=false}}
 
-/* --- datos: copia en este dispositivo --- */
-// {v, sueldos:{id:registro}, borrados:{id:momento}, pend:hay cambios sin subir}
-function normal(o){const n={v:1,sueldos:{},borrados:{},pend:!!o?.pend};
-  for(const[k,r]of Object.entries(o?.sueldos&&typeof o.sueldos==='object'?o.sueldos:{}))if(ID.test(k))n.sueldos[k]=registro(r);
-  for(const[k,t]of Object.entries(o?.borrados&&typeof o.borrados==='object'?o.borrados:{}))if(ID.test(k)&&Number(t)>0)n.borrados[k]=Number(t);
-  return n}
-// Une dos copias: de cada registro queda la versión guardada más tarde
-function unir(a,b){const n={v:1,sueldos:{},borrados:{...a.borrados}};
-  for(const[k,t]of Object.entries(b.borrados))n.borrados[k]=Math.max(t,n.borrados[k]||0);
-  for(const o of[a,b])for(const[k,r]of Object.entries(o.sueldos)){if((n.borrados[k]||0)>=r.guardado)continue;if(!n.sueldos[k]||r.guardado>n.sueldos[k].guardado)n.sueldos[k]=r}
-  return n}
-const texto=d=>{const ord=o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a<b?-1:1));return JSON.stringify({v:1,sueldos:ord(d.sueldos),borrados:ord(d.borrados)},null,1)};
-let datos=normal(null),rev=0;
-const persistir=()=>escribir(de('datos'),datos);
-const cambio=()=>{rev++;datos.pend=true;const ok=persistir();nube();return ok};
+/* --- datos --- */
+const alerta=m=>{$('aviso').textContent=m;$('aviso').hidden=!m};
+function normal(o){const n={v:1,sueldos:{}};for(const[k,r]of Object.entries(o?.sueldos&&typeof o.sueldos==='object'?o.sueldos:{}))if(ID.test(k))n.sueldos[k]=registro(r);return n}
+let datos=normal(null);
+const persistir=()=>escribir('presupuesto-datos:local',datos); // solo sin sesión
 const cuantos=d=>Object.keys(d.sueldos).length;
 function publicar(){ // lleva los datos a la pantalla sin tocar lo que se está editando
   recs.clear();for(const[k,r]of Object.entries(datos.sueldos))recs.set(k,r);
-  const viva=T(),n=tabs.length;tabs=tabs.filter(t=>t.draft||recs.has(t.id));
-  if(!tabs.length)tabs=[{id:nid(),draft:vacio(),form:F0()}];
-  if(tabs.length!==n||!tabs.includes(viva)){act=Math.max(0,tabs.indexOf(viva));todo()}
+  if(listo){const viva=T(),n=tabs.length;tabs=tabs.filter(t=>t.draft||recs.has(t.id));
+    if(!tabs.length)tabs=[{id:nid(),draft:vacio(),form:F0()}];
+    if(tabs.length!==n||!tabs.includes(viva)){act=Math.max(0,tabs.indexOf(viva));todo()}}
   lista();pestanas();if(T().draft)estado();else if(!sucio(T().form))hoja()}
-function abrirCuenta(c){cuenta=c;if(c)escribir('presupuesto-cuenta',c);else borrar('presupuesto-cuenta');
-  datos=normal(leer(de('datos')));cargarTabs();recs.clear();publicar();todo();nube()}
+function abrirLocal(){cuenta=hogar=null;datos=normal(leer('presupuesto-datos:local'));listo=true;cargarTabs();recs.clear();publicar();todo();nube()}
 
-/* --- Google Drive de cada persona --- */
-const CLIENTE=String(window.GOOGLE_CLIENT_ID||'').trim(),PERMISO='https://www.googleapis.com/auth/drive.file',ARCHIVO='Presupuesto 2027 - datos.json';
-const API='https://www.googleapis.com/drive/v3/',SUBIR='https://www.googleapis.com/upload/drive/v3/files';
-let turno=null,llave=null,tc=null,espera=null,activa=null,otra=false,ultima=0,falla='';
-try{const k=JSON.parse(sessionStorage.getItem('presupuesto-llave'));if(k&&cuenta&&k.id===cuenta.id&&k.exp>Date.now())llave=k}catch{}
-const vigente=()=>llave&&llave.exp>Date.now()+60000;
-const soltar=()=>{llave=null;try{sessionStorage.removeItem('presupuesto-llave')}catch{}};
-const mal=(code,m)=>Object.assign(new Error(m||code),{code});
-const alerta=m=>{$('aviso').textContent=m;$('aviso').hidden=!m};
-if(CLIENTE){const g=document.createElement('script');g.src='https://accounts.google.com/gsi/client';g.async=true;
-  g.onload=()=>{tc=google.accounts.oauth2.initTokenClient({client_id:CLIENTE,scope:PERMISO,
-    callback:r=>{const e=espera;espera=null;if(!e)return;
-      if(r.error||!r.access_token)return e.no(mal(r.error==='access_denied'?'cancelado':'google',r.error));
-      if(!google.accounts.oauth2.hasGrantedAllScopes(r,PERMISO))return e.no(mal('permiso'));
-      e.ok({t:r.access_token,exp:Date.now()+(Number(r.expires_in)||3000)*1000})},
-    error_callback:x=>{const e=espera;espera=null;e?.no(mal(x?.type==='popup_failed_to_open'?'ventana':'cancelado'))}})};
-  document.head.append(g)}
-// Debe llamarse directo desde un clic: Google abre su propia ventana
-function pedirLlave(op){
-  if(location.protocol==='file:')return Promise.reject(mal('archivo'));
-  if(!CLIENTE)return Promise.reject(mal('config'));
-  if(!tc)return Promise.reject(mal('red'));
-  espera?.no(mal('cancelado'));
-  return new Promise((ok,no)=>{espera={ok,no};tc.requestAccessToken(op)})}
-async function pide(url,op={}){let r;
-  try{r=await fetch(url,{...op,headers:{Authorization:'Bearer '+llave.t,...op.headers}})}catch{throw mal('red')}
-  if(r.ok)return r;
-  if(r.status===401){soltar();throw mal('sesion')}
-  if(r.status===404)throw mal('noesta');
-  const x=await r.json().catch(()=>null),q=x?.error?.errors?.[0]?.reason||'';
-  throw mal(q==='storageQuotaExceeded'?'lleno':/accessNotConfigured|SERVICE_DISABLED/.test(q+JSON.stringify(x?.error?.details||''))?'api':r.status>=500||r.status===429||/rateLimit/i.test(q)?'red':'drive')}
-const quien=async()=>{const u=(await(await pide(API+'about?fields=user(permissionId,emailAddress)')).json()).user;return{id:String(u.permissionId).replace(/\W/g,''),email:String(u.emailAddress||'tu cuenta de Google')}};
-const anotar=()=>{llave.id=cuenta.id;try{sessionStorage.setItem('presupuesto-llave',JSON.stringify(llave))}catch{}};
+/* --- cuentas y base de datos --- */
+const CFG=window.FIREBASE_CONFIG||{},base=window.BaseDatos,hay=!!(CFG.apiKey&&CFG.projectId&&base);
+let corta=null,cortaC=null,cortaM=null,compartidos=[],correos=[],pendientes=false,copia=true,llego=null;
+const SIN='No tienes permiso para guardar en este presupuesto. Lo que escribiste volvió a una pestaña para que no se pierda.';
+function alServidor(id,r){const h=hogar,c=cuenta.id;
+  base.guardar(h,id,r).catch(e=>{if(cuenta?.id!==c||hogar!==h)return; // el servidor lo rechazó: se devuelve a la pantalla
+    if(!tabs.some(t=>t.id===id&&t.draft)){const t=tabs.find(t=>t.id===id);if(t)t.draft=clon(r);else tabs.push({id,draft:clon(r),form:F0()});todo()}
+    alerta(e?.code==='permission-denied'?SIN:'No se pudo guardar en la base de datos. Lo que escribiste volvió a una pestaña; inténtalo otra vez.')})}
+function abrirHogar(h){corta?.();hogar=h;escribir('presupuesto-activo:'+cuenta.id,h);datos=normal(null);listo=false;pendientes=false;copia=true;recs.clear();alerta('');cargarTabs();todo();lista();nube();
+  corta=base.escuchar(h,s=>{datos=normal(s);pendientes=s.pendientes;copia=s.copia;if(!copia||cuantos(datos)||!navigator.onLine)listo=true;publicar();nube()},e=>{corta=null;
+    if(cuenta&&h!==cuenta.id){abrirHogar(cuenta.id);alerta('Ya no tienes acceso a ese presupuesto. Estás viendo el tuyo.')}
+    else{listo=true;lista();alerta(e?.code==='permission-denied'?'La base de datos rechazó el acceso. Revisa que las reglas de firestore.rules estén publicadas en Firebase.':'No se pudo abrir la base de datos. Revisa que Firestore esté creado en tu proyecto de Firebase.')}})}
+function oirCompartidos(){cortaC?.();cortaC=null;compartidos=[];if(!cuenta?.verificado)return;
+  cortaC=base.compartidos(cuenta.email,(l,c)=>{compartidos=l.filter(x=>x.id!==cuenta?.id);
+    if(!c&&hogar!==cuenta.id&&!compartidos.some(x=>x.id===hogar)){abrirHogar(cuenta.id);alerta('Ya no tienes acceso a ese presupuesto. Estás viendo el tuyo.')}
+    nube()},()=>{})}
+function sesion(u){
+  if(!u){const tenia=!!cuenta;corta?.();cortaC?.();cortaM?.();corta=cortaC=cortaM=null;compartidos=[];correos=[];borrar('presupuesto-sesion');if(tenia||!listo)abrirLocal();return}
+  if(cuenta?.id===u.id)return;
+  escribir('presupuesto-sesion',1);
+  const nuevo=llego;llego=null;
+  cuenta=u;const h=leer('presupuesto-activo:'+u.id);abrirHogar(typeof h==='string'&&ID.test(h)&&u.verificado?h:u.id);
+  if(nuevo?.borradores.length){ // lo que se estaba escribiendo sigue a la vista
+    tabs=[...tabs.filter(t=>!intacta(t)),...nuevo.borradores.map(t=>({...t,draft:t.draft||vacio()}))];act=Math.max(0,tabs.findIndex(t=>t.id===nuevo.viva));todo();borrar('presupuesto-pestanas:local')}
+  oirCompartidos();cortaM=base.mio(u.id,l=>{correos=l.map(String);pintaCorreos()},()=>{});nube();pintaCorreos();
+  if(nuevo){$('dcta').close();const n=cuantos(nuevo.previos);
+    if(n)pregunta('¿Pasar estos registros a tu cuenta?',`En este dispositivo hay ${n} ${n===1?'sueldo guardado':'sueldos guardados'} sin cuenta. Pásalos solo si son tuyos: quedarán en el presupuesto de ${u.email}.`,'Pasar a mi cuenta',()=>{
+      for(const[k,r]of Object.entries(nuevo.previos.sueldos))base.guardar(u.id,k,r).catch(()=>{escribir('presupuesto-datos:local',nuevo.previos);alerta('No se pudieron pasar los registros. Siguen en este dispositivo, sin cuenta.')});
+      borrar('presupuesto-datos:local');aviso('Registros en tu cuenta')});
+    else aviso('Sesión iniciada')}}
+function nube(){const c=!!cuenta;$('ncon').hidden=c||!listo;$('nsal').hidden=!c;$('comp').hidden=!c;$('conf').hidden=!c||cuenta.verificado;
+  $('shog').hidden=!c||!compartidos.length;if(c&&compartidos.length){$('shog').innerHTML=`<option value="${esc(cuenta.id)}">Mi presupuesto</option>`+compartidos.map(x=>`<option value="${esc(x.id)}">De ${esc(x.dueno)}</option>`).join('');$('shog').value=hogar}
+  $('nest').textContent=!c?(listo?'Los registros se guardan solo en este dispositivo.':'Abriendo tu cuenta…'):cuenta.email+': '+(!navigator.onLine?(pendientes?'sin conexión, los cambios se subirán al volver.':'sin conexión, estás viendo la última copia.'):pendientes?'guardando en la base de datos…':copia?'conectando…':'todo guardado en la base de datos.')}
+for(const e of['online','offline'])addEventListener(e,()=>{if(cuenta&&!navigator.onLine&&!listo){listo=true;publicar()}nube()});
+$('shog').onchange=e=>abrirHogar(e.target.value);
 
-async function subirYBajar(){
-  const c=cuenta.id,r0=rev;
-  const q=encodeURIComponent("trashed=false and appProperties has { key='app' and value='presupuesto2027' }");
-  const L=(await(await pide(`${API}files?q=${q}&orderBy=createdTime&fields=files(id)&pageSize=20`)).json()).files||[];
-  let suma=normal(null),primero=null;
-  for(const[i,f]of L.entries()){const t=await(await pide(`${API}files/${encodeURIComponent(f.id)}?alt=media`)).text();let o;
-    try{o=JSON.parse(t)}catch{throw mal('danado')}
-    if(!o||typeof o.sueldos!=='object'||!o.sueldos)throw mal('danado'); // nunca se escribe encima de algo que no se pudo leer
-    const n=normal(o);if(!i)primero=texto(n);suma=unir(suma,n)}
-  if(cuenta?.id!==c)return;
-  const junto=unir(suma,datos),tx=texto(junto);
-  if(!L.length){const b='presupuesto'+Math.random().toString(36).slice(2);
-    await pide(SUBIR+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},
-      body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:ARCHIVO,mimeType:'application/json',description:'Datos de la aplicación Presupuesto 2027. No lo edites a mano.',appProperties:{app:'presupuesto2027'}})}\r\n--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${tx}\r\n--${b}--`})}
-  else if(tx!==primero)await pide(`${SUBIR}/${encodeURIComponent(L[0].id)}?uploadType=media&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:tx});
-  if(cuenta?.id!==c)return;
-  datos={...unir(junto,datos),pend:rev!==r0};persistir();publicar();ultima=Date.now();if(datos.pend)otra=true}
+/* entrar, crear cuenta y recuperar clave */
+let modo='entrar';
+const FALLA={'auth/invalid-credential':'El correo o la clave no coinciden.','auth/wrong-password':'El correo o la clave no coinciden.','auth/user-not-found':'El correo o la clave no coinciden.','auth/invalid-email':'Escribe un correo válido.','auth/email-already-in-use':'Ya existe una cuenta con ese correo. Elige iniciar sesión.','auth/weak-password':'Usa una clave más larga.','auth/password-does-not-meet-requirements':'La clave no cumple los requisitos. Usa letras y números.','auth/too-many-requests':'Hubo demasiados intentos. Espera unos minutos.','auth/network-request-failed':'No hay conexión. Revisa tu internet.','auth/user-disabled':'Esta cuenta está desactivada.','auth/operation-not-allowed':'Falta activar el acceso con correo y contraseña en Firebase. Los pasos están en README.md.','auth/configuration-not-found':'Falta activar Authentication en Firebase. Los pasos están en README.md.','auth/admin-restricted-operation':'La creación de cuentas está cerrada. Pide una a quien administra la aplicación.'};
+const falla=e=>FALLA[e?.code]||(/api-key/.test(e?.code||'')?'Los datos de config.js no son correctos. Cópialos otra vez desde Firebase.':'No se pudo completar. Inténtalo otra vez.');
+const cmal=m=>{$('cmal').textContent=m;$('cmal').hidden=!m};
+function ponModo(m){modo=m;const n=m==='crear';$('ctit').textContent=n?'Crear cuenta':'Iniciar sesión';$('csi').textContent=n?'Crear cuenta':'Entrar';$('cmodo').textContent=n?'Ya tengo cuenta':'Crear una cuenta nueva';$('colv').hidden=n;$('cclave').autocomplete=n?'new-password':'current-password';cmal('')}
+$('ncon').onclick=()=>{if(!hay)return alerta('Falta conectar la base de datos: pega los datos de tu proyecto de Firebase en config.js. Los pasos están en README.md.');alerta('');ponModo('entrar');$('cclave').value='';$('dcta').showModal()};
+$('cno').onclick=()=>$('dcta').close();
+$('cmodo').onclick=()=>ponModo(modo==='crear'?'entrar':'crear');
+$('cver').onchange=e=>$('cclave').type=e.target.checked?'text':'password';
+$('dcta').onclose=()=>{$('cclave').value='';$('cver').checked=false;$('cclave').type='password'};
+$('fcta').onsubmit=async e=>{e.preventDefault();const c=$('cemail').value.trim().toLowerCase(),k=$('cclave').value;
+  if(!/^\S+@\S+\.\S+$/.test(c)){cmal('Escribe un correo válido.');$('cemail').focus();return}
+  if(!k||modo==='crear'&&k.length<8){cmal(k?'La clave debe tener al menos 8 caracteres.':'Escribe tu clave.');$('cclave').focus();return}
+  cmal('');$('csi').disabled=true;
+  llego={previos:datos,borradores:tabs.filter(t=>t.draft&&!intacta(t)||sucio(t.form)),viva:T().id};
+  try{await base[modo==='crear'?'crear':'entrar'](c,k)}catch(x){llego=null;cmal(falla(x))}finally{$('csi').disabled=false}};
+$('colv').onclick=async()=>{const c=$('cemail').value.trim();if(!/^\S+@\S+\.\S+$/.test(c)){cmal('Escribe tu correo y presiona de nuevo Olvidé mi clave.');$('cemail').focus();return}
+  try{await base.olvido(c);cmal('Si ese correo tiene una cuenta, recibirás un mensaje para crear una clave nueva. Revisa también spam.')}catch(x){cmal(falla(x))}};
+$('nsal').onclick=()=>{const b=tabs.some(t=>t.draft&&!intacta(t)||sucio(t.form)),p=pendientes||b;
+  pregunta('¿Cerrar sesión?',p?'Hay cambios que aún no están en la base de datos. Si sales ahora, se perderán.':'Tus registros siguen en tu cuenta. Se quitará la copia de este dispositivo.',p?'Salir y perder los cambios':'Cerrar sesión',async()=>{
+    const id=cuenta.id;corta?.();cortaC?.();cortaM?.();corta=cortaC=cortaM=null;
+    try{await base.salir()}catch{}
+    try{for(const k of Object.keys(localStorage))if(k.startsWith('presupuesto-')&&k.includes(id))localStorage.removeItem(k)}catch{}
+    borrar('presupuesto-sesion');location.reload()})};
 
-const MENSAJE={config:'Falta configurar Google: pega tu ID de cliente en el archivo config.js. Los pasos están en README.md.',archivo:'Google no funciona abriendo el archivo directo. Abre la aplicación desde su dirección web.',
- ventana:'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes para esta página y presiona Sincronizar.',permiso:'Falta el permiso para guardar en tu Drive. Conecta otra vez y marca la casilla del permiso.',
- api:'Falta activar la Google Drive API en el proyecto de Google Cloud. Los pasos están en README.md.',lleno:'Tu Google Drive no tiene espacio. Los cambios quedaron en este dispositivo.',
- danado:'El archivo de datos en tu Drive no se puede leer, así que no se modificó. Tus cambios quedaron en este dispositivo. En Drive puedes recuperar una versión anterior del archivo.',
- red:'Sin conexión con Google. Los cambios quedaron en este dispositivo y se subirán cuando vuelvas a sincronizar.',drive:'Google Drive no aceptó la operación. Los cambios quedaron en este dispositivo.',google:'Google no permitió conectar la cuenta. Revisa la configuración en README.md.'};
-function sincronizar(clic){ // clic: hay una pulsación de la persona, se puede abrir la ventana de Google
-  if(!cuenta)return Promise.resolve();
-  if(activa&&!(clic&&espera)){otra=true;return activa} // si quedó esperando la ventana de Google, otro clic la abre de nuevo
-  const yo=turno={};let nueva=null;
-  if(!vigente()){if(!clic){nube();return Promise.resolve()}nueva=pedirLlave({prompt:'',login_hint:cuenta.email})}
-  falla='';
-  activa=(async()=>{try{
-      if(nueva){llave=await nueva;nube();const u=await quien();
-        if(u.id!==cuenta.id){soltar();throw mal('otra')}
-        anotar()}
-      let n=0;do{otra=false;await subirYBajar()}while(otra&&cuenta&&++n<5);
-      alerta('')}
-    catch(e){falla=e.code||'drive';alerta(falla==='cancelado'||falla==='sesion'?'':falla==='otra'?`Elegiste otra cuenta de Google. Para cambiar de cuenta, presiona Salir y conecta la nueva. Esta copia es de ${cuenta?.email}.`:MENSAJE[falla]||MENSAJE.drive)}
-    finally{if(turno===yo){activa=null;nube()}}})();
-  nube();return activa}
-$('ncon').onclick=async()=>{
-  const p=pedirLlave({prompt:'select_account'});
-  try{llave=await p;const u=await quien(),previos=datos,borradores=tabs.filter(t=>t.draft&&!intacta(t)||sucio(t.form));
-    const suyos=cuantos(previos);
-    const viva=T();recordar();abrirCuenta(u);anotar();
-    if(borradores.length){ // lo que se estaba escribiendo sigue a la vista
-      tabs=[...tabs.filter(t=>!intacta(t)&&!borradores.some(b=>b.id===t.id)),...borradores.map(t=>({...t,draft:t.draft||vacio()}))];act=Math.max(0,tabs.findIndex(t=>t.id===viva.id));todo();
-      escribir('presupuesto-pestanas:local',{tabs:[],act:0})}
-    await sincronizar(false);
-    if(suyos&&cuenta?.id===u.id&&!falla)pregunta('¿Pasar estos registros a tu Drive?',`En este dispositivo hay ${suyos} ${suyos===1?'sueldo guardado':'sueldos guardados'} sin cuenta. Pásalos solo si son tuyos: quedarán en el Drive de ${u.email}.`,'Pasar a mi Drive',()=>{
-      datos={...unir(datos,previos)};cambio();publicar();borrar('presupuesto-datos:local');sincronizar(true)});
-    else if(!falla)aviso('Conectado a tu Google Drive')}
-  catch(e){soltar();alerta(e.code==='cancelado'?'':MENSAJE[e.code]||MENSAJE.google)}
-  finally{nube()}};
-$('nsync').onclick=()=>sincronizar(true);
-$('nsal').onclick=()=>{const b=tabs.some(t=>t.draft&&!intacta(t)||sucio(t.form));
-  pregunta('¿Salir de esta cuenta?',datos.pend||b?'Hay cambios que aún no están en tu Drive. Si sales ahora, se perderán.':'Tus registros siguen en tu Drive. Se quitará la copia de este dispositivo.',datos.pend||b?'Salir y perder los cambios':'Salir',()=>{
-    borrar(de('datos'));borrar(de('pestanas'));soltar();falla='';alerta('');abrirCuenta(null)})};
-function nube(){const c=!!cuenta;$('ncon').hidden=c;$('nsal').hidden=!c;$('nsync').hidden=!c;$('nsync').disabled=!!activa&&!espera;$('nsal').disabled=!!activa;
-  const h=d=>dos(d.getHours())+':'+dos(d.getMinutes());
-  $('nest').textContent=!c?'Los registros se guardan solo en este dispositivo.':cuenta.email+': '+(activa?espera?'esperando la ventana de Google…':'sincronizando con tu Drive…':datos.pend?'hay cambios sin subir a tu Drive.':ultima?'guardado en tu Drive a las '+h(new Date(ultima))+'.':'presiona Sincronizar para ver lo último de tu Drive.')}
-addEventListener('online',()=>{if(cuenta&&vigente())sincronizar(false)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cuenta&&vigente()&&Date.now()-ultima>30000)sincronizar(false)});
-addEventListener('storage',e=>{if(e.key===de('datos')&&e.newValue){datos={...unir(datos,normal(leer(de('datos')))),pend:datos.pend};publicar();nube()}else if(e.key==='presupuesto-cuenta')location.reload()});
+/* compartir */
+const cerr=m=>{$('cerr').textContent=m;$('cerr').hidden=!m};
+function pintaCorreos(){$('clis').innerHTML=correos.map((c,i)=>`<li><span>${esc(c)}</span><button type="button" class="link" data-cq="${i}" aria-label="Quitar a ${esc(c)}">Quitar</button></li>`).join('')}
+const ponCorreos=(l,ok)=>base.compartir(cuenta.id,cuenta.email,l).then(()=>aviso(ok),()=>cerr('No se pudo cambiar con quién compartes. Inténtalo otra vez.'));
+$('fcomp').onsubmit=e=>{e.preventDefault();const c=$('cmail').value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(c))return cerr('Escribe un correo válido.');
+  if(c===cuenta.email)return cerr('Ese es tu propio correo.');
+  if(correos.includes(c))return cerr('Ya compartes tu presupuesto con ese correo.');
+  if(correos.length>=10)return cerr('Puedes compartir con hasta 10 personas.');
+  cerr('');$('cmail').value='';ponCorreos([...correos,c],'Compartido con '+c)};
+$('clis').onclick=e=>{const b=e.target.closest('[data-cq]');if(!b)return;const c=correos[+b.dataset.cq];
+  pregunta('¿Dejar de compartir?',`${c} ya no podrá ver ni cambiar tu presupuesto.`,'Dejar de compartir',()=>ponCorreos(correos.filter(x=>x!==c),'Ya no compartes con '+c))};
+$('cenv').onclick=()=>base.enviarConfirmacion().then(()=>aviso('Correo enviado a '+cuenta.email),x=>aviso(falla(x)));
+$('cya').onclick=async()=>{try{const u=await base.revisarConfirmacion();if(!u.verificado)return aviso('Aún no aparece confirmado. Abre el enlace del correo e inténtalo otra vez.');cuenta.verificado=true;oirCompartidos();nube();aviso('Correo confirmado')}catch(x){aviso(falla(x))}};
 
 /* --- respaldo --- */
-$('rbaja').onclick=()=>{if(!cuantos(datos))return aviso('Aún no hay registros para respaldar.');archivo(`Presupuesto 2027 - respaldo ${fch(hoy())}.json`,texto(datos),'application/json');aviso('Respaldo descargado')};
+const texto=d=>JSON.stringify({v:1,sueldos:d.sueldos},null,1);
+$('rbaja').onclick=()=>{if(!recs.size)return aviso('Aún no hay registros para respaldar.');archivo(`Presupuesto 2027 - respaldo ${fch(hoy())}.json`,texto({sueldos:Object.fromEntries(recs)}),'application/json');aviso('Respaldo descargado')};
 $('rsube').onclick=()=>$('rarch').click();
 $('rarch').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;
   try{o=JSON.parse(await f.text());if(!o||typeof o.sueldos!=='object'||!o.sueldos)throw 0}catch{return aviso('Ese archivo no es un respaldo de esta aplicación.')}
   const n=normal(o);pregunta('¿Restaurar este respaldo?',`Contiene ${cuantos(n)} ${cuantos(n)===1?'sueldo':'sueldos'}. Los que hayas eliminado vuelven a aparecer, y si un registro está repetido queda la versión más reciente.`,'Restaurar',()=>{
-    for(const k of Object.keys(n.sueldos))if(datos.borrados[k]&&!datos.sueldos[k]){delete datos.borrados[k];n.sueldos[k].guardado=Date.now()}
-    datos={...unir(datos,{...n,borrados:{}})};if(!cambio())return aviso('Este navegador no permite guardar datos.');publicar();if(cuenta)sincronizar(true);aviso('Respaldo restaurado')})};
+    const L=Object.entries(n.sueldos).filter(([k,r])=>!recs.has(k)||r.guardado>recs.get(k).guardado);
+    if(cuenta)for(const[k,r]of L)alServidor(k,r);
+    else{for(const[k,r]of L)datos.sueldos[k]=r;if(!persistir())return aviso('Este navegador no permite guardar datos.');publicar()}
+    aviso(L.length?'Respaldo restaurado':'Ya tenías todo lo que hay en ese respaldo.')})};
+addEventListener('storage',e=>{if(!cuenta&&e.key==='presupuesto-datos:local'){datos=normal(leer(e.key));publicar()}});
 
-abrirCuenta(cuenta);
-if(cuenta&&vigente())sincronizar(false);
+if(hay){if(leer('presupuesto-sesion')){listo=false;cargarTabs();tabs=[{id:nid(),draft:vacio(),form:F0()}];act=0;pestanas();hoja();lista();nube()}else abrirLocal();
+  try{base.iniciar(CFG,sesion)}catch{abrirLocal();alerta('Los datos de config.js no son correctos. Cópialos otra vez desde Firebase.')}}
+else abrirLocal();
 }
 </script>
 </body>

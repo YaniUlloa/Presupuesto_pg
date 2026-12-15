@@ -1,78 +1,95 @@
 # Presupuesto 2027
 
-Aplicación de presupuesto familiar para celular y computador. Cada persona entra con su cuenta de Google y sus registros se guardan en **su propio Google Drive**. No depende de Claude ni de ningún servidor propio.
+Aplicación de presupuesto familiar para celular y computador. Cada persona entra con su correo y clave, y sus registros quedan en una base de datos en línea (Firebase).
 
 ## Qué hace
 
 - Registra ingresos con monto y descripción. La fecha se pone sola al guardar.
 - Descuenta en cadena, sobre lo que va quedando: diezmo 10%, ahorros 10%, gastos diarios 70% y deudas 20%. Cada descuento se puede desmarcar.
-- Muestra el total disponible, el total de egresos y un reporte general.
-- Descarga los registros en Excel.
+- Muestra el total disponible, el total de egresos y un reporte general, y descarga todo en Excel.
+- Permite compartir un presupuesto con familiares, agregando su correo.
+- Sin sesión iniciada, guarda solo en ese dispositivo.
 
 ## Archivos
 
 | Archivo | Para qué sirve |
 |---|---|
 | `index.html` | La aplicación completa |
-| `config.js` | Aquí se pega el ID de cliente de Google |
+| `config.js` | Aquí se pegan los datos de tu proyecto de Firebase |
+| `firestore.rules` | Reglas que protegen los datos. Se copian en Firebase |
+| `base-datos.js` | Conexión con Firebase (Firebase JS SDK 13.5.1, licencia Apache 2.0) |
 | `exceljs.min.js` | Genera los Excel (ExcelJS 4.4.0, licencia MIT) |
 | `.gitignore` | Evita subir Excel y respaldos con datos personales |
 
 ## Puesta en marcha (una sola vez)
 
-La hace solo quien administra la aplicación. Los demás solo abren la página y presionan **Conectar Google Drive**.
+La hace solo quien administra la aplicación.
 
-### 1. Publicar en GitHub Pages
+### 1. Crear el proyecto
 
-1. Crea un repositorio en GitHub, por ejemplo `presupuesto-familiar`. Con el plan gratuito debe ser **público**.
-2. Sube los archivos de esta carpeta (**Add file > Upload files**), sin la carpeta que los contiene.
-3. Entra a **Settings > Pages**. En **Source** elige **Deploy from a branch**, luego `main` y `/ (root)`, y guarda.
-4. En unos minutos tendrás la dirección: `https://TU-USUARIO.github.io/presupuesto-familiar/`
+1. Entra a [console.firebase.google.com](https://console.firebase.google.com/) y crea un proyecto, por ejemplo `presupuesto-familiar`. Google Analytics y Gemini son opcionales: puedes desactivarlos.
+2. Mantén el plan **Spark**, que es gratuito. No necesitas el plan Blaze ni agregar una tarjeta.
 
-### 2. Crear el acceso a Google Drive
+### 2. Activar las cuentas
 
-En la [consola de Google Cloud](https://console.cloud.google.com/):
+1. En el menú, abre **Authentication** y presiona **Comenzar**.
+2. En **Método de acceso**, activa **Correo electrónico/contraseña** y guarda. Deja desactivada la opción de vínculo sin contraseña.
 
-1. Crea un proyecto, por ejemplo `Presupuesto familiar`.
-2. Busca **Google Drive API** y presiona **Habilitar**.
-3. Entra a **Google Auth Platform > Branding** y presiona **Comenzar**. Escribe el nombre de la aplicación y tu correo, y en **Público** elige **Externo**.
-4. En **Acceso a los datos**, agrega el permiso `https://www.googleapis.com/auth/drive.file`.
-5. En **Público**, agrega como usuarios de prueba los correos de tu familia, incluido el tuyo.
-6. En **Clientes**, presiona **Crear cliente** y elige **Aplicación web**.
-7. En **Orígenes autorizados de JavaScript**, agrega `https://TU-USUARIO.github.io`, sin el nombre del repositorio y sin `/` al final. Deja vacíos los URI de redireccionamiento.
-8. Copia el **ID de cliente**, que termina en `.apps.googleusercontent.com`.
+### 3. Crear la base de datos
 
-### 3. Unir las dos partes
+1. Abre **Firestore** y presiona **Crear base de datos** (o **Agregar base de datos**).
+2. Elige la edición **Standard**.
+3. En el ID de la base de datos, deja **`(default)`**. Con otro nombre la aplicación no la encuentra.
+4. Elige la ubicación. `southamerica-west1` es Santiago de Chile. Elígela bien, porque después no se cambia.
+5. Elige **modo de producción** y crea la base.
 
-1. En GitHub abre `config.js`, presiona el lápiz y pega el ID entre las comillas.
-2. Guarda con **Commit changes** y espera un par de minutos.
-3. Abre tu dirección y presiona **Conectar Google Drive**.
+### 4. Publicar las reglas (no te saltes este paso)
 
-Los nombres de los botones de Google y GitHub pueden variar un poco según el idioma.
+1. En Firestore, abre la pestaña **Reglas**.
+2. Borra lo que aparece, pega **todo** el contenido de `firestore.rules` y presiona **Publicar**.
 
-### Más adelante: abrirla a otras personas
+Sin estas reglas la aplicación no puede guardar. Nunca uses el modo de prueba con datos reales: deja la base abierta a cualquiera.
 
-En modo de prueba solo entran los correos de la lista (hasta 100). Para que entre cualquier cuenta de Google, usa **Publicar aplicación** en **Público**.
+### 5. Conectar la aplicación
 
-## Dónde quedan los datos
+1. En la página principal del proyecto, presiona el ícono **Web** (`</>`), escribe un sobrenombre y presiona **Registrar app**. No actives Hosting.
+2. Verás un bloque `firebaseConfig`. Copia cada valor en `config.js`, entre las comillas que corresponden.
+3. Sube los archivos a GitHub y espera unos minutos a que se actualice la página.
 
-- En el Drive de cada persona, en un archivo llamado `Presupuesto 2027 - datos.json`. No lo edites a mano.
-- La aplicación solo puede ver los archivos que ella misma creó, no el resto del Drive.
-- En cada dispositivo queda una copia para trabajar sin conexión. **Salir** la borra. En un equipo compartido, sal siempre al terminar.
-- Cada cuenta tiene sus propios registros. Para que dos personas vean los mismos, deben entrar con la misma cuenta.
+Los nombres de los botones pueden variar un poco según el idioma.
+
+## Comprobar la seguridad
+
+Hazlo antes de cargar datos reales, con dos correos tuyos:
+
+1. Crea la primera cuenta y guarda un sueldo de prueba.
+2. En otro navegador o en modo incógnito, crea la segunda cuenta. **No debe ver** el sueldo de la primera.
+3. Comparte desde la primera con el correo de la segunda. Confirma ese correo con el mensaje recibido y presiona **Ya lo confirmé**. Ahora sí debe aparecer.
+4. Quita el correo. La segunda cuenta debe perder el acceso.
+
+## Compartir con la familia
+
+1. En **Compartir mi presupuesto**, agrega el correo de tu familiar.
+2. Esa persona crea su cuenta con ese mismo correo y lo confirma.
+3. Arriba verá una lista para elegir entre su presupuesto y el tuyo.
+
+Quien recibe el acceso puede ver, editar y eliminar los registros.
+
+## Privacidad
+
+- Quien administra el proyecto de Firebase puede ver los registros de todos desde la consola. Cuéntaselo a quienes la usen, y protege tu cuenta de Google con verificación en dos pasos.
+- Los datos de `config.js` no son secretos, aunque GitHub pueda avisarte que encontró una clave de API de Google. Lo que protege la información son las reglas del paso 4.
+- Cuando tu familia ya tenga sus cuentas, puedes impedir que otros se registren: en **Authentication > Configuración > Acciones del usuario**, desactiva la creación de cuentas.
+- En equipos compartidos, usa **Cerrar sesión** al terminar.
+- El plan gratuito no incluye copias de seguridad automáticas. Usa **Descargar respaldo** cada cierto tiempo.
 
 ## Si algo falla
 
 | Qué aparece | Qué hacer |
 |---|---|
-| "Falta configurar Google" | `config.js` está vacío o GitHub aún no publica el cambio |
-| Google dice `origin_mismatch` | El origen del paso 2.7 no coincide exactamente con tu dirección |
-| Google dice `access_denied` | Agrega ese correo como usuario de prueba (paso 2.5) |
-| "Falta activar la Google Drive API" | Repite el paso 2.2 |
-| "El navegador bloqueó la ventana" | Permite las ventanas emergentes para la página |
-
-La sesión con Google dura cerca de una hora. Al guardar después de ese tiempo, puede abrirse un momento la ventana de Google.
-
-## Probar en tu computador
-
-Con Python instalado, ejecuta `python -m http.server 8000` en esta carpeta y abre `http://localhost:8000`. Para conectar Google desde ahí, agrega `http://localhost:8000` y `http://localhost` a los orígenes del paso 2.7.
+| "Falta conectar la base de datos" | `config.js` está vacío o GitHub aún no publica el cambio |
+| "Los datos de config.js no son correctos" | Copia otra vez los valores del paso 5 |
+| "Falta activar el acceso con correo" | Repite el paso 2 |
+| "La base de datos rechazó el acceso" | Repite el paso 4 y pega las reglas completas |
+| Se queda en "conectando…" | Revisa que la base exista y se llame `(default)` |
+| No llega el correo de confirmación | Revisa spam y usa **Enviar el correo otra vez** |

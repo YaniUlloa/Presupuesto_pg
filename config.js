@@ -1,4 +1,12 @@
-// Pega aquí tu ID de cliente de Google, entre las comillas.
-// Se ve así: 1234567890-abc123def456.apps.googleusercontent.com
-// No es una clave secreta. Nunca pegues aquí un "secreto de cliente".
-window.GOOGLE_CLIENT_ID = "";
+// Reemplaza este bloque con los datos de tu proyecto de Firebase.
+// Están en: Configuración del proyecto > Tus apps > App web.
+// Estos datos identifican tu proyecto y no son claves secretas:
+// lo que protege los registros son las reglas de firestore.rules.
+window.FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
